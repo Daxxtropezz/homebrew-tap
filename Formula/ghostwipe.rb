@@ -1,21 +1,23 @@
 class Ghostwipe < Formula
-  GHOSTWIPE_VERSION = "2.1.2".freeze
+  GHOSTWIPE_VERSION = "2.1.3".freeze
 
   desc "Cross-platform maintenance and cleanup utility for Linux and macOS"
   homepage "https://github.com/Daxxtropezz/ghostwipe"
-  url "https://github.com/Daxxtropezz/ghostwipe/archive/refs/tags/v#{GHOSTWIPE_VERSION}.tar.gz"
-  sha256 "3017b33fe6ecbae57c4d19b3479d453018f4d2a17bfc206fbe0d3ad2d757c980"
+  url "https://github.com/Daxxtropezz/ghostwipe/releases/download/v#{GHOSTWIPE_VERSION}/ghostwipe.tar.gz"
+  version GHOSTWIPE_VERSION
+  sha256 "aa665dd4ee7d82d44360ce4a2619f3c99db5dc9d751f824a511195f38b0feae9"
   license "MIT"
 
   depends_on "bash"
 
   def install
+    inreplace "ghostwipe", "#!/usr/bin/env bash", "#!#{formula_opt_bin("bash")}/bash"
     bin.install "ghostwipe"
   end
 
   test do
     output = shell_output("#{bin}/ghostwipe --version")
-    assert_match "Ghostwipe v#{version}", output
+    assert_equal "Ghostwipe v#{version}", output.strip
 
     assert_match "Ghostwipe", shell_output("#{bin}/ghostwipe --help")
   end
