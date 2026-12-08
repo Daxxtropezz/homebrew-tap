@@ -10,7 +10,7 @@ class Ztk < Formula
   depends_on "bash"
 
   def install
-    inreplace "ztk", "#!/usr/bin/env bash", "#!#{Formula["bash"].opt_bin}/bash"
+    inreplace "ztk", "#!/usr/bin/env bash", "#!#{formula_opt_bin("bash")}/bash"
 
     bin.install "ztk"
   end

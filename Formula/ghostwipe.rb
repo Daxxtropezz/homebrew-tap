@@ -11,7 +11,7 @@ class Ghostwipe < Formula
   depends_on "bash"
 
   def install
-    inreplace "ghostwipe", "#!/usr/bin/env bash", "#!#{Formula["bash"].opt_bin}/bash"
+    inreplace "ghostwipe", "#!/usr/bin/env bash", "#!#{formula_opt_bin("bash")}/bash"
     bin.install "ghostwipe"
   end
 
