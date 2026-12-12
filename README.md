@@ -28,6 +28,7 @@ For example:
 ```bash
 brew install Daxxtropezz/tap/ztk
 brew install Daxxtropezz/tap/ghostwipe
+brew install Daxxtropezz/tap/flagredact
 ```
 
 Alternatively, add the tap first:
@@ -54,6 +55,13 @@ brew trust --formula Daxxtropezz/tap/ghostwipe
 brew install ghostwipe
 ```
 
+For FlagRedact:
+
+```bash
+brew trust --formula Daxxtropezz/tap/flagredact
+brew install flagredact
+```
+
 If you use this tap regularly and trust all current and future formulae maintained in it, you can trust the entire tap:
 
 ```bash
@@ -66,6 +74,7 @@ You can then install formulae using their shorter names:
 ```bash
 brew install ztk
 brew install ghostwipe
+brew install flagredact
 ```
 
 > [!NOTE]
@@ -79,6 +88,7 @@ brew install ghostwipe
 | ----------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [ZeroTrustKit](https://github.com/Daxxtropezz/ZeroTrustKit) | [ztk](Formula/ztk.rb)             | DevSecOps bootstrap platform for cloud, containers, Kubernetes, security, and infrastructure tooling |
 | [Ghostwipe](https://github.com/Daxxtropezz/ghostwipe)       | [ghostwipe](Formula/ghostwipe.rb) | Cross-platform system maintenance and cleanup utility for Linux and macOS                            |
+| [FlagRedact](https://github.com/Daxxtropezz/flagredact) | [flagredact](Formula/flagredact.rb) | Reversible retrospective CTF flag redaction for tmux terminal scrollback |
 
 ---
 
@@ -96,9 +106,11 @@ flowchart TD
 
     ZTK_FORMULA["Formula/ztk.rb"]
     GW_FORMULA["Formula/ghostwipe.rb"]
+    FR_FORMULA["Formula/flagredact.rb"]
 
     ZTK_RELEASE["ZeroTrustKit<br/>GitHub Release"]
     GW_RELEASE["Ghostwipe<br/>GitHub Release"]
+    FR_RELEASE["FlagRedact<br/>GitHub Release"]
 
     VERIFY["SHA-256 Verification"]
 
@@ -106,6 +118,7 @@ flowchart TD
 
     ZTK_BIN["ztk"]
     GW_BIN["ghostwipe"]
+    FR_BIN["flagredact"]
 
     USER -->|"brew install Daxxtropezz/tap/..."| BREW
 
@@ -113,17 +126,21 @@ flowchart TD
 
     TAP --> ZTK_FORMULA
     TAP --> GW_FORMULA
+    TAP --> FR_FORMULA
 
     ZTK_FORMULA --> ZTK_RELEASE
     GW_FORMULA --> GW_RELEASE
+    FR_FORMULA --> FR_RELEASE
 
     ZTK_RELEASE --> VERIFY
     GW_RELEASE --> VERIFY
+    FR_RELEASE --> VERIFY
 
     VERIFY --> INSTALL
 
     INSTALL --> ZTK_BIN
     INSTALL --> GW_BIN
+    INSTALL --> FR_BIN
 ```
 
 When a formula is installed, Homebrew:
@@ -145,8 +162,9 @@ The application source code remains in its respective upstream repository.
 | ------------ | :---------: | :-----------------: | :---------: | :---------: |
 | ZeroTrustKit |      ✅      |          ✅          |      ✅      |      ✅      |
 | Ghostwipe    |      ✅      |          ✅          |      ✅      |      ✅      |
+| FlagRedact (RC2) | Target | Target | Target | Target |
 
-Platform-specific functionality may vary. See the individual project repositories for detailed compatibility and dependency information.
+Platform-specific functionality may vary. FlagRedact RC2 targets Linux and macOS with tmux; native platform installation and runtime validation are pending. See the individual project repositories for detailed compatibility and dependency information.
 
 ---
 
@@ -194,6 +212,34 @@ ghostwipe --version
 ghostwipe --help
 ```
 
+### FlagRedact (release candidate)
+
+Install:
+
+```bash
+brew install Daxxtropezz/tap/flagredact
+flagredact --version
+flagredact status
+```
+
+RC2 requires Python and tmux, installed by the formula. Start a session before displaying flags, or use an existing tmux pane:
+
+```bash
+flagredact session
+```
+
+Inside the session:
+
+```bash
+echo 'THM{example_flag}'
+flagredact THM
+flagredact THM --reveal
+```
+
+Optional automatic session startup: `flagredact init fish` (also supports `bash`, `zsh`, and login `sh`). Remove it with `flagredact deinit fish` (or the configured shell). This still uses tmux internally. Recovery state contains unencrypted original flags in private local files; use `flagredact --forget` in the pane to discard recovery data. Redaction does not sanitize external logs or shell history.
+
+Native terminal backends are not implemented in RC2. See the [upstream project](https://github.com/Daxxtropezz/flagredact) for current limitations.
+
 ---
 
 ## Updating
@@ -216,6 +262,12 @@ Upgrade Ghostwipe:
 brew upgrade ghostwipe
 ```
 
+Upgrade FlagRedact:
+
+```bash
+brew upgrade flagredact
+```
+
 Or upgrade all outdated Homebrew packages:
 
 ```bash
@@ -236,6 +288,12 @@ Remove Ghostwipe:
 
 ```bash
 brew uninstall ghostwipe
+```
+
+Remove FlagRedact (run `flagredact deinit fish` or the appropriate shell first if enabled):
+
+```bash
+brew uninstall flagredact
 ```
 
 Remove the tap:
@@ -324,9 +382,11 @@ flowchart TD
     AWS_TRUST["Trust aws/tap"]
     MAC_ZTK["Install & Test ZTK"]
     MAC_GW["Install & Test Ghostwipe"]
+    MAC_FR["Install & Test FlagRedact"]
 
     LINUX_ZTK["Install & Test ZTK"]
     LINUX_GW["Install & Test Ghostwipe"]
+    LINUX_FR["Install & Test FlagRedact"]
 
     TESTBOT["Homebrew Test Bot<br/>Ubuntu"]
 
@@ -352,8 +412,10 @@ flowchart TD
     LINUX --> LINUX_ZTK
     LINUX_ZTK --> LINUX_GW
 
-    MAC_GW --> TESTBOT
-    LINUX_GW --> TESTBOT
+    MAC_GW --> MAC_FR
+    MAC_FR --> TESTBOT
+    LINUX_GW --> LINUX_FR
+    LINUX_FR --> TESTBOT
 
     TESTBOT --> CLEANUP
     CLEANUP --> SETUP
@@ -392,6 +454,8 @@ brew test Daxxtropezz/tap/ghostwipe
 ghostwipe --version
 ghostwipe --help
 ```
+
+Both macOS and Linux jobs also install and test FlagRedact, including `--version`, `--help`, and `status`. These smoke tests do not exercise live retrospective redaction in tmux.
 
 The workflow also trusts `aws/tap` when required by dependencies used on macOS:
 
@@ -447,6 +511,7 @@ homebrew-tap/
 │   └── workflows/
 │       └── tests.yml
 ├── Formula/
+│   ├── flagredact.rb
 │   ├── ghostwipe.rb
 │   └── ztk.rb
 ├── LICENSE
@@ -478,6 +543,7 @@ For issues with the applications themselves, report them in their respective rep
 | ------------ | ------------------------------------------------------------------------------ |
 | ZeroTrustKit | [Daxxtropezz/ZeroTrustKit](https://github.com/Daxxtropezz/ZeroTrustKit/issues) |
 | Ghostwipe    | [Daxxtropezz/ghostwipe](https://github.com/Daxxtropezz/ghostwipe/issues)       |
+| FlagRedact   | [Daxxtropezz/flagredact](https://github.com/Daxxtropezz/flagredact/issues) |
 
 Issues specifically related to Homebrew installation, formula definitions, checksums, CI, or tap behavior can be reported in this repository.
 

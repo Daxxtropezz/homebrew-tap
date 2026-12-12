@@ -81,6 +81,14 @@ jobs:
           ghostwipe --version
           ghostwipe --help
 
+      - name: Test FlagRedact
+        run: |
+          brew install Daxxtropezz/tap/flagredact
+          brew test Daxxtropezz/tap/flagredact
+          flagredact --version
+          flagredact --help
+          flagredact status
+
   linux:
     name: Linux Formula Tests
     runs-on: ubuntu-latest
@@ -107,6 +115,14 @@ jobs:
           ghostwipe --version
           ghostwipe --help
           ghostwipe doctor
+
+      - name: Test FlagRedact
+        run: |
+          brew install Daxxtropezz/tap/flagredact
+          brew test Daxxtropezz/tap/flagredact
+          flagredact --version
+          flagredact --help
+          flagredact status
 
   test-bot:
     name: Homebrew Test Bot
