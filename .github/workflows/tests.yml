@@ -30,26 +30,30 @@ env:
 jobs:
   syntax:
     name: Formula Syntax & Style
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
+    timeout-minutes: 20
 
     steps:
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@1f8e202ffddf94def7f42f6fa3a482e821489f9c
         with:
           core: true
-          cask: true
+          cask: false
+
+      - name: Check runner environment
+        run: |
+          uname -a
+          sw_vers
+          brew config
 
       - name: Read all formulae
-        run: |
-          brew readall Daxxtropezz/tap
+        run: brew readall Daxxtropezz/tap
 
       - name: Check style
-        run: |
-          brew style Daxxtropezz/tap
+        run: brew style Daxxtropezz/tap
 
       - name: Audit formulae
-        run: |
-          brew audit --strict --tap=Daxxtropezz/tap
+        run: brew audit --strict --tap=Daxxtropezz/tap
 
   macos:
     name: macOS Formula Tests
@@ -62,6 +66,9 @@ jobs:
         with:
           core: true
           cask: true
+
+      - name: Check Homebrew environment
+        run: brew config
 
       - name: Trust required Homebrew taps
         run: |
