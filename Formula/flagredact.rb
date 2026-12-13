@@ -13,7 +13,7 @@ class Flagredact < Formula
     (bin/"flagredact").write <<~SH
       #!/bin/sh
       export PYTHONPATH="#{libexec}"
-      exec "#{Formula["python@3.14"].opt_bin}/python3.14" -m flagredact "$@"
+      exec "#{formula_opt_bin("python@3.14")}/python3.14" -m flagredact "$@"
     SH
     chmod 0755, bin/"flagredact"
   end
